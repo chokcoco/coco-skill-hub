@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo 01 · 多层视差滚动 + 柔焦渐显</title>
+  <link rel="stylesheet" href="./optical-base.css" />
+  <style>
+    .stage { position: relative; min-height: 115vh; display: grid; place-items: center; overflow: hidden; padding: 120px 24px 80px; }
+    .p-layer { position: absolute; inset: 0; pointer-events: none; will-change: transform; }
+    .p-orb-1 {
+      width: 560px; height: 560px; border-radius: 50%; top: 8%; left: 10%;
+      background: radial-gradient(circle, rgba(99, 164, 255, 0.22), transparent 68%);
+      filter: blur(28px);
+    }
+    .p-orb-2 {
+      width: 480px; height: 480px; border-radius: 50%; bottom: 10%; right: 8%;
+      background: radial-gradient(circle, rgba(52, 211, 153, 0.16), transparent 70%);
+      filter: blur(32px);
+    }
+    .p-ring {
+      width: 680px; height: 680px; border-radius: 50%;
+      border: 1px solid var(--og-border-hairline);
+      top: 50%; left: 50%; margin: -340px 0 0 -340px;
+    }
+    .hero-copy { position: relative; z-index: 3; text-align: center; max-width: 780px; will-change: transform, opacity, filter; }
+    .hero-copy h1 { font-size: clamp(34px, 5vw, 60px); margin: 0 0 16px; letter-spacing: -0.035em; line-height: 1.12; }
+    .hero-copy p { font-size: 18px; color: var(--og-text-secondary); margin: 0; }
+    .float-chip {
+      position: absolute; z-index: 4; padding: 10px 16px; font-size: 13px;
+      font-family: ui-monospace, monospace; will-change: transform;
+    }
+    .chip-a { top: 24%; left: 12%; }
+    .chip-b { top: 30%; right: 11%; }
+    .chip-c { bottom: 20%; left: 18%; }
+
+    .reveal-band { position: relative; z-index: 2; max-width: 1060px; margin: 0 auto; padding: 90px 24px 160px; }
+    .reveal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; margin-top: 32px; }
+    .blur-reveal {
+      padding: 28px;
+      opacity: 0;
+      filter: blur(12px);
+      transform: translate3d(0, 32px, 0);
+      transition: opacity 0.85s var(--og-ease-fluid), filter 0.85s var(--og-ease-fluid), transform 0.85s var(--og-ease-fluid);
+      transition-delay: var(--stagger, 0ms);
+    }
+    .blur-reveal.is-visible { opacity: 1; filter: blur(0); transform: translate3d(0, 0, 0); }
+    .blur-reveal h3 { margin: 0 0 8px; font-size: 19px; }
+    .blur-reveal p { margin: 0; color: var(--og-text-secondary); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <header class="demo-topbar">
+    <a href="./index.html">← 返回实验室</a>
+    <span class="badge">01 · Parallax + Blur Reveal</span>
+    <button class="demo-theme-btn" id="themeToggle">切换浅色</button>
+  </header>
+
+  <section class="stage" id="parallaxStage">
+    <div class="p-layer p-orb-1" data-speed="0.18"></div>
+    <div class="p-layer p-orb-2" data-speed="0.32"></div>
+    <div class="p-layer p-ring" data-speed="0.12"></div>
+    <div class="og-glass-card float-chip chip-a" data-speed="0.52">L1 · 0.52x 深度层</div>
+    <div class="og-glass-card float-chip chip-b" data-speed="0.72">L2 · 0.72x 推镜层</div>
+    <div class="og-glass-card float-chip chip-c" data-speed="0.42">L3 · 0.42x 参照层</div>
+
+    <div class="hero-copy" id="heroCopy">
+      <h1>向下滚动，感受 Z 轴多层视差与柔焦锁定</h1>
+      <p>前景、中景、光场按独立速率错位位移，下方内容块进入视口时从 12px 柔焦平滑锁定至锐利清晰态。</p>
+    </div>
+  </section>
+
+  <section class="reveal-band">
+    <h2 style="font-size: 30px; margin: 0 0 8px;">滚动柔焦渐显（Soft-Focus Blur Reveal）</h2>
+    <p style="color: var(--og-text-secondary); margin: 0;">每张卡片按 110ms 阶梯延迟聚焦锁定，仅使用 GPU 合成属性（opacity / transform / filter）。</p>
+    <div class="reveal-grid">
+      <article class="og-glass-card blur-reveal" style="--stagger: 0ms">
+        <h3>1,525 道正式面试题</h3>
+        <p>覆盖 12 大工程分类，3.1 结构提供可直接口述的推荐答案与进阶原理拆解。</p>
+      </article>
+      <article class="og-glass-card blur-reveal" style="--stagger: 110ms">
+        <h3>110 道高频必刷题</h3>
+        <p>4 条备考冲刺路线与 5 大工程模块，独立进度追踪与源码级追问拆解。</p>
+      </article>
+      <article class="og-glass-card blur-reveal" style="--stagger: 220ms">
+        <h3>5 门全栈项目实战</h3>
+        <p>从异步导出底座到 DeliveryFlow 多 Agent 研发闭环，真实代码与架构图。</p>
+      </article>
+    </div>
+  </section>
+
+  <script>
+    const btn = document.getElementById('themeToggle');
+    btn.onclick = () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      btn.textContent = next === 'dark' ? '切换浅色' : '切换深色';
+    };
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const layers = [...document.querySelectorAll('[data-speed]')];
+    const heroCopy = document.getElementById('heroCopy');
+
+    if (!reduced) {
+      let ticking = false;
+      const update = () => {
+        const y = window.scrollY;
+        const p = Math.min(Math.max(y / window.innerHeight, 0), 1);
+        for (const el of layers) {
+          const speed = Number(el.dataset.speed);
+          el.style.transform = `translate3d(0, ${-y * speed}px, 0)`;
+        }
+        heroCopy.style.transform = `translate3d(0, ${-y * 0.28}px, 0) scale(${1 - p * 0.06})`;
+        heroCopy.style.opacity = String(1 - p * 0.85);
+        heroCopy.style.filter = `blur(${(p * 10).toFixed(1)}px)`;
+        ticking = false;
+      };
+      window.addEventListener('scroll', () => {
+        if (!ticking) { ticking = true; requestAnimationFrame(update); }
+      }, { passive: true });
+    }
+
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) e.target.classList.add('is-visible');
+      }
+    }, { threshold: 0.2 });
+    document.querySelectorAll('.blur-reveal').forEach((el) => io.observe(el));
+  </script>
+</body>
+</html>

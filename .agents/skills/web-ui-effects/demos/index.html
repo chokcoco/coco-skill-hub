@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web UI Effects · 9 大高科技动效独立 Demo 实验室</title>
+  <link rel="stylesheet" href="./optical-base.css" />
+  <style>
+    .lab-wrap { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 110px 24px 80px; }
+    .lab-head { max-width: 740px; margin-bottom: 44px; }
+    .lab-head h1 { margin: 0 0 12px; font-size: clamp(28px, 4vw, 44px); letter-spacing: -0.03em; line-height: 1.15; }
+    .lab-head p { margin: 0; color: var(--og-text-secondary); font-size: 16px; }
+    .lab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+    .lab-card {
+      display: flex; flex-direction: column; gap: 10px; padding: 24px;
+      text-decoration: none; color: inherit;
+      transition: transform 0.35s var(--og-ease-fluid), border-color 0.35s var(--og-ease-fluid);
+    }
+    .lab-card:hover { transform: translateY(-4px); border-color: var(--og-accent); }
+    .lab-num { font-family: ui-monospace, monospace; font-size: 12px; color: var(--og-accent); letter-spacing: 0.06em; }
+    .lab-card h2 { margin: 0; font-size: 19px; line-height: 1.3; }
+    .lab-en { font-family: ui-monospace, monospace; font-size: 12px; color: var(--og-text-muted); }
+    .lab-desc { margin: 4px 0 0; font-size: 14px; color: var(--og-text-secondary); flex: 1; }
+    .lab-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 13px; color: var(--og-accent); font-weight: 500; }
+  </style>
+</head>
+<body>
+  <header class="demo-topbar">
+    <span class="badge">web-ui-effects v1.0</span>
+    <strong>高科技 UI 动效实验室</strong>
+    <button class="demo-theme-btn" id="themeToggle">切换浅色</button>
+  </header>
+
+  <main class="lab-wrap">
+    <div class="lab-head">
+      <h1>11 大核心动效独立实验室</h1>
+      <p>每个动效均遵循标准中英文命名、单屏单主角铁律、苹果水玻璃二八法则与 0 CLS 性能底线。点击任意卡片直接进入交互式 Demo。</p>
+    </div>
+
+    <section class="lab-grid">
+      <a class="og-glass-card lab-card" href="./01-parallax-blur-reveal.html">
+        <span class="lab-num">EFFECT 01 · SCROLL</span>
+        <h2>多层视差滚动 + 柔焦渐显</h2>
+        <span class="lab-en">Multi-Layer Parallax & Soft-Focus Blur Reveal</span>
+        <p class="lab-desc">Z 轴多速视差推镜与随滚动聚焦锁定，配合阶梯 stagger 入场。</p>
+        <div class="lab-foot"><span>打开交互 Demo</span><span>进入 →</span></div>
+      </a>
+      <a class="og-glass-card lab-card" href="./02-scroll-curtain-mask.html">
+        <span class="lab-num">EFFECT 02 · MASK</span>
+        <h2>滚动 / 悬停遮罩卷帘动画</h2>
+        <span class="lab-en">Scroll & Hover Mask Curtain Reveal</span>
+        <p class="lab-desc">GPU clip-path 光学快门揭幕，覆盖大区块转场与卡片 Hover 双场景。</p>
+        <div class="lab-foot"><span>打开交互 Demo</span><span>进入 →</span></div>
+      </a>
+      <a class="og-glass-card lab-card" href="./03-scroll-svg-path.html">
+        <span class="lab-num">EFFECT 03 · PATH</span>
+        <h2>基于滚动的 S 型路径动画</h2>
+        <span class="lab-en">Scroll-Driven SVG Path Storytelling</span>
+        <p class="lab-desc">发光 SVG 贝塞尔 S 型路径随滚动生长，依次点亮 5 门实战课程。</p>
+        <div class="lab-foot"><span>打开交互 Demo</span><span>进入 →</span></div>
+      </a>
+      <a class="og-glass-card lab-card" href="./04-webgl-particle-morph.html">
+        <span class="lab-num">EFFECT 04 · WEBGL</span>
+        <h2>WebGL 3D 粒子变形 + 悬停暂停横滑</h2>
+        <span class="lab-en">WebGL 3D Particle Morphing Rail</span>
+        <p class="lab-desc">自动横向展厅（Hover 暂停），左 3D 粒子云跨形态平滑 morphing，右结构文案。</p>
+        <div class="lab-foot"><span>打开交互 Demo</span><span>进入 →</span></div>
+      </a>
+      <a class="og-glass-card lab-card" href="./05-apple-liquid-glass.html">
+        <span class="lab-num">EFFECT 05 · MATERIAL</span>
+        <h2>苹果水玻璃内容卡（二八法则）</h2>
+        <span class="lab-en">Apple Liquid Glass Card (1px Specular Edge)</span>
+        <p class="lab-desc">80% 通透液态玻璃 + 1px 折光细边 + 20% 局部色场，拒绝廉价紫粉霓虹。</p>
+        <div class="lab-foot"><span>打开交互 Demo</span><span>进入 →</span></div>
+      </a>
+      <a class="og-glass-card lab-card" href="./06-sticky-glass-megamenu.html">
+        <span class="lab-num">EFFECT 06 · NAVIGATION</span>
+        <h2>吸顶磨砂导航 + 全页虚化悬停菜单</h2>
+        <span class="lab-en">Sticky Frosted Navbar & Full-Page Blur Mega Menu</span>
+        <p class="lab-desc">吸顶灵动玻璃导航，Hover 展开多列结构化大菜单并虚化全页背景。</p>
+        <div class="lab-foot"><span>打开交互 Demo</span><span>进入 →</span></div>
+      </a>
+      <a class="og-glass-card lab-card" href="./07-shimmer-conic-border.html">
+        <span class="lab-num">EFFECT 07 · BORDER</span>
+        <h2>精密流光边框效果</h2>
+        <span class="lab-en">Conic-Gradient Shimmer Border</span>
+        <p class="lab-desc">基于 CSS @property 旋转锥形光弧，克制聚焦核心 CTA 与精选卡。</p>
+        <div class="lab-foot"><span>打开交互 Demo</span><span>进入 →</span></div>
+      </a>
+      <a class="og-glass-card lab-card" href="./08-seamless-marquee.html">
+        <span class="lab-num">EFFECT 08 · KINETIC</span>
+        <h2>边缘渐隐无缝横向跑马灯</h2>
+        <span class="lab-en">Edge-Faded Seamless Marquee</span>
+        <p class="lab-desc">双轨反向无限循环，mask-image 两侧柔边渐隐，Hover 平滑暂停。</p>
+        <div class="lab-foot"><span>打开交互 Demo</span><span>进入 →</span></div>
+      </a>
+      <a class="og-glass-card lab-card" href="./09-webgl-3d-exploded-layers.html">
+        <span class="lab-num">EFFECT 09 · 3D STACK</span>
+        <h2>3D 分层架构爆炸拆解</h2>
+        <span class="lab-en">WebGL / 3D Exploded Architecture Stack</span>
+        <p class="lab-desc">Sticky 滚动驱动 4 层 AI Agent 学习全景图在 Z 轴优雅展开与高亮解读。</p>
+        <div class="lab-foot"><span>打开交互 Demo</span><span>进入 →</span></div>
+      </a>
+      <a class="og-glass-card lab-card" href="./10-multipath-cpu-circuit.html">
+        <span class="lab-num">EFFECT 10 · CIRCUIT</span>
+        <h2>芯片电路板多重路径动画</h2>
+        <span class="lab-en">Multi-Path CPU Circuit Traces</span>
+        <p class="lab-desc">中心 AI Agent 芯片通过 20 条单次 45° 倒角无遮挡 PCB 电路向外辐射动态流光，点击触发全芯片同步径向脉冲。</p>
+        <div class="lab-foot"><span>打开交互 Demo</span><span>进入 →</span></div>
+      </a>
+      <a class="og-glass-card lab-card" href="./11-button-shockwave-burst.html">
+        <span class="lab-num">EFFECT 11 · BURST FX</span>
+        <h2>按钮点击冲击波与粒子线条爆炸</h2>
+        <span class="lab-en">Interactive Button Shockwave & Spark-Line Burst</span>
+        <p class="lab-desc">支持高频连续快点的顶层 Canvas 双环冲击波与速度流光火花短线叠加绽放，锁定按钮中心 0px 位移。</p>
+        <div class="lab-foot"><span>打开交互 Demo</span><span>进入 →</span></div>
+      </a>
+    </section>
+  </main>
+
+  <script>
+    const btn = document.getElementById('themeToggle');
+    btn.addEventListener('click', () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      btn.textContent = next === 'dark' ? '切换浅色' : '切换深色';
+    });
+  </script>
+</body>
+</html>

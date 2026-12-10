@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo 02 · 滚动 / 悬停遮罩卷帘动画</title>
+  <link rel="stylesheet" href="./optical-base.css" />
+  <style>
+    .wrap { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 120px 24px 120px; }
+    .lead { max-width: 680px; margin-bottom: 48px; }
+    .lead h1 { font-size: clamp(30px, 4.5vw, 48px); margin: 0 0 12px; letter-spacing: -0.03em; }
+    .lead p { margin: 0; color: var(--og-text-secondary); }
+
+    /* Hover Curtain Cards */
+    .curtain-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; margin-bottom: 120px; }
+    .curtain-card {
+      position: relative; min-height: 250px; padding: 28px; cursor: pointer;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .curtain-card .base-layer { position: relative; z-index: 1; }
+    .curtain-card h3 { margin: 0 0 8px; font-size: 20px; }
+    .curtain-card p { margin: 0; color: var(--og-text-secondary); font-size: 14px; }
+    .curtain-overlay {
+      position: absolute; inset: 0; z-index: 2; padding: 28px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      background: linear-gradient(135deg, rgba(16, 36, 74, 0.96), rgba(9, 20, 42, 0.98));
+      color: #F1F5FB;
+      clip-path: inset(100% 0 0 0 round 20px);
+      transition: clip-path 0.55s var(--og-ease-fluid);
+    }
+    .curtain-card:hover .curtain-overlay,
+    .curtain-card:focus-within .curtain-overlay {
+      clip-path: inset(0% 0 0 0 round 20px);
+    }
+    .curtain-overlay .meta { font-family: ui-monospace, monospace; font-size: 12px; color: #63A4FF; }
+
+    /* Scroll Curtain Section Transition */
+    .scroll-curtain-track { position: relative; height: 200vh; }
+    .scroll-curtain-sticky {
+      position: sticky; top: 88px; height: calc(100vh - 116px); border-radius: 24px; overflow: hidden;
+      border: 1px solid var(--og-border-hairline);
+    }
+    .scene-a, .scene-b {
+      position: absolute; inset: 0; display: grid; place-items: center; padding: 40px; text-align: center;
+    }
+    .scene-a { background: linear-gradient(145deg, #091022, #101E38); color: #F1F5FB; }
+    .scene-b {
+      background: linear-gradient(145deg, #0A2524, #0C1A32); color: #F1F5FB;
+      clip-path: inset(100% 0 0 0);
+      will-change: clip-path;
+    }
+    .scene-inner { max-width: 620px; }
+    .scene-inner h2 { font-size: clamp(26px, 3.6vw, 40px); margin: 0 0 12px; }
+    .scene-inner p { margin: 0; color: #A8C0DE; }
+    .pill {
+      display: inline-block; margin-bottom: 14px; padding: 4px 12px; border-radius: 999px;
+      font-family: ui-monospace, monospace; font-size: 12px;
+      border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08);
+    }
+  </style>
+</head>
+<body>
+  <header class="demo-topbar">
+    <a href="./index.html">← 返回实验室</a>
+    <span class="badge">02 · Mask Curtain Reveal</span>
+    <button class="demo-theme-btn" id="themeToggle">切换浅色</button>
+  </header>
+
+  <main class="wrap">
+    <div class="lead">
+      <h1>遮罩卷帘动画（Hover 揭示 + 滚动转场）</h1>
+      <p>上方体验卡片 Hover 光学卷帘；向下滚动体验大区块之间的 GPU clip-path 无缝卷帘切换。</p>
+    </div>
+
+    <section class="curtain-grid">
+      <article class="og-glass-card curtain-card" tabindex="0">
+        <div class="base-layer">
+          <h3>ExportFlow 异步导出中心</h3>
+          <p>悬停查看核心工程难点与面试追问焦点。</p>
+        </div>
+        <span style="font-size:12px;color:var(--og-accent)">Hover 触发卷帘 ↑</span>
+        <div class="curtain-overlay">
+          <span class="meta">PROJECT 01 · FULLSTACK</span>
+          <div>
+            <h3>20 核心章 + 架构序列图</h3>
+            <p style="color:#C2D4EE">跨页勾选状态机、可靠异步投递、大文件流式生成与断点恢复。</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="og-glass-card curtain-card" tabindex="0">
+        <div class="base-layer">
+          <h3>SpecCraft 研发规格 Agent</h3>
+          <p>悬停查看人工审批与状态收敛机制。</p>
+        </div>
+        <span style="font-size:12px;color:var(--og-accent)">Hover 触发卷帘 ↑</span>
+        <div class="curtain-overlay">
+          <span class="meta">PROJECT 03 · DELIVERYFLOW</span>
+          <div>
+            <h3>24 核心章 · HITL 收敛</h3>
+            <p style="color:#C2D4EE">从一句模糊需求澄清事实缺口，经人工准出沉淀为可交接技术规格。</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="og-glass-card curtain-card" tabindex="0">
+        <div class="base-layer">
+          <h3>QualiFlow 质量证据 Agent</h3>
+          <p>悬停查看自动评测与质量门禁闭环。</p>
+        </div>
+        <span style="font-size:12px;color:var(--og-accent)">Hover 触发卷帘 ↑</span>
+        <div class="curtain-overlay">
+          <span class="meta">PROJECT 05 · QUALITY GATE</span>
+          <div>
+            <h3>19 核心章 · 分层测试证据</h3>
+            <p style="color:#C2D4EE">自动审阅候选代码变更、修复复验与可追溯质量准出结论。</p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="scroll-curtain-track" id="curtainTrack">
+      <div class="scroll-curtain-sticky">
+        <div class="scene-a">
+          <div class="scene-inner">
+            <span class="pill">SCENE A · 传统零散学习</span>
+            <h2>只看碎片教程，永远卡在 Demo 阶段</h2>
+            <p>继续向下滚动，光学卷帘将自下而上揭开生产级 AI Agent 工程闭环。</p>
+          </div>
+        </div>
+        <div class="scene-b" id="sceneB">
+          <div class="scene-inner">
+            <span class="pill" style="color:#34D399;border-color:rgba(52,211,153,0.4)">SCENE B · 系统工程闭环</span>
+            <h2>全景图谱 × 5 门项目 × 1,525 题闭环</h2>
+            <p>GPU clip-path 实时绑定滚动进度，零布局重排、边缘如刀锋般锐利。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const btn = document.getElementById('themeToggle');
+    btn.onclick = () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      btn.textContent = next === 'dark' ? '切换浅色' : '切换深色';
+    };
+
+    const track = document.getElementById('curtainTrack');
+    const sceneB = document.getElementById('sceneB');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduced) {
+      let raf = false;
+      const tick = () => {
+        const rect = track.getBoundingClientRect();
+        const total = track.offsetHeight - window.innerHeight;
+        const p = Math.min(Math.max(-rect.top / Math.max(total, 1), 0), 1);
+        sceneB.style.clipPath = `inset(${((1 - p) * 100).toFixed(2)}% 0 0 0)`;
+        raf = false;
+      };
+      window.addEventListener('scroll', () => {
+        if (!raf) { raf = true; requestAnimationFrame(tick); }
+      }, { passive: true });
+      tick();
+    } else {
+      sceneB.style.clipPath = 'inset(0% 0 0 0)';
+    }
+  </script>
+</body>
+</html>

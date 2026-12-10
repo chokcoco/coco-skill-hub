@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo 04 · WebGL 3D 粒子变形 + 悬停暂停自动横滑</title>
+  <link rel="stylesheet" href="./optical-base.css" />
+  <style>
+    .wrap { position: relative; z-index: 1; max-width: 1220px; margin: 0 auto; padding: 110px 24px 80px; }
+    .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; margin-bottom: 28px; }
+    .head h1 { margin: 0 0 8px; font-size: clamp(26px, 3.8vw, 40px); letter-spacing: -0.03em; }
+    .head p { margin: 0; color: var(--og-text-secondary); }
+    .status-pill {
+      font-family: ui-monospace, monospace; font-size: 12px; padding: 6px 14px; border-radius: 999px;
+      border: 1px solid var(--og-border-hairline); background: var(--og-surface-glass); color: var(--og-emerald);
+    }
+    .status-pill.paused { color: var(--og-amber); }
+
+    .stage-box {
+      display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 0;
+      min-height: 520px; position: relative;
+    }
+    .gl-pane { position: relative; min-height: 420px; background: radial-gradient(circle at 50% 50%, rgba(99,164,255,0.12), transparent 68%); }
+    .gl-pane canvas { width: 100%; height: 100%; display: block; }
+    .gl-tag {
+      position: absolute; bottom: 18px; left: 20px; font-family: ui-monospace, monospace; font-size: 12px;
+      color: var(--og-text-secondary); background: var(--og-surface-glass-strong); padding: 4px 10px;
+      border-radius: 999px; border: 1px solid var(--og-border-hairline);
+    }
+
+    .copy-viewport { position: relative; overflow: hidden; border-left: 1px solid var(--og-border-hairline); display: flex; flex-direction: column; justify-content: space-between; }
+    .slides-track { display: flex; height: 100%; transition: transform 0.8s var(--og-ease-fluid); }
+    .slide { min-width: 100%; padding: 42px 38px; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+    .slide .kicker { font-family: ui-monospace, monospace; font-size: 12px; color: var(--og-accent); }
+    .slide h2 { margin: 0; font-size: 28px; letter-spacing: -0.02em; }
+    .slide p { margin: 0; color: var(--og-text-secondary); font-size: 15px; line-height: 1.75; }
+    .slide ul { margin: 8px 0 0; padding-left: 18px; color: var(--og-text-secondary); font-size: 14px; display: grid; gap: 6px; }
+
+    .rail-controls {
+      display: flex; align-items: center; justify-content: space-between; padding: 16px 28px;
+      border-top: 1px solid var(--og-border-hairline);
+    }
+    .dots { display: flex; gap: 8px; }
+    .dot-btn {
+      width: 28px; height: 5px; border-radius: 99px; border: 0; cursor: pointer;
+      background: var(--og-border-hairline); transition: width 0.35s var(--og-ease-fluid), background 0.35s;
+    }
+    .dot-btn.active { width: 52px; background: var(--og-accent); }
+    @media (max-width: 860px) {
+      .stage-box { grid-template-columns: 1fr; }
+      .copy-viewport { border-left: 0; border-top: 1px solid var(--og-border-hairline); }
+    }
+  </style>
+</head>
+<body>
+  <header class="demo-topbar">
+    <a href="./index.html">← 返回实验室</a>
+    <span class="badge">04 · WebGL 3D Particle Morph</span>
+    <button class="demo-theme-btn" id="themeToggle">切换浅色</button>
+  </header>
+
+  <main class="wrap">
+    <div class="head">
+      <div>
+        <h1>WebGL 3D 粒子形态变换 × 悬停暂停横滑</h1>
+        <p>默认自动横向切换，鼠标移入展厅立即暂停；每次切换时左侧 2,800 颗 WebGL 3D 粒子在三维空间动态重组。</p>
+      </div>
+      <span class="status-pill" id="statusPill">AUTO PLAY · 鼠标悬停暂停</span>
+    </div>
+
+    <section class="og-glass-card stage-box" id="morphStage">
+      <div class="gl-pane">
+        <canvas id="glCanvas"></canvas>
+        <span class="gl-tag" id="shapeLabel">STATE A · NEURAL SPHERE</span>
+      </div>
+      <div class="copy-viewport">
+        <div class="slides-track" id="slidesTrack">
+          <article class="slide">
+            <span class="kicker">STATE 01 / 04 · 球体核心</span>
+            <h2>指令、上下文与模型核心</h2>
+            <p>粒子聚合为稳定神经球体：对应 AI Agent 最小闭环中的系统提示词、结构化输出与上下文窗口裁剪。</p>
+            <ul><li>JSON Schema 强约束输出</li><li>Token 预算与上下文压缩</li></ul>
+          </article>
+          <article class="slide">
+            <span class="kicker">STATE 02 / 04 · 环形协议轨道</span>
+            <h2>工具池、路由与 MCP 协议</h2>
+            <p>粒子重组为精密双环轨道：象征模型通过统一工具契约与 MCP 协议安全调用外部检索、代码与业务接口。</p>
+            <ul><li>大规模工具路由防选错</li><li>权限隔离与最小授权执行</li></ul>
+          </article>
+          <article class="slide">
+            <span class="kicker">STATE 03 / 04 · 螺旋拓扑网络</span>
+            <h2>多 Agent 编排与断点恢复</h2>
+            <p>粒子展开为双螺旋拓扑流：对应 LangGraph 状态机、HITL 人工审批挂起与 Checkpoint 持久化续跑。</p>
+            <ul><li>可控状态交接与循环兜底</li><li>长任务幂等与异常降级</li></ul>
+          </article>
+          <article class="slide">
+            <span class="kicker">STATE 04 / 04 · 立方质量护盾</span>
+            <h2>评测体系与生产级工程底座</h2>
+            <p>粒子锁定为高密度立方晶格：代表盲测评测集、LLM-as-a-Judge 裁判打分与全链路可观测回放。</p>
+            <ul><li>单变量迭代与防能力退化</li><li>安全护栏、限流配额与网关</li></ul>
+          </article>
+        </div>
+        <div class="rail-controls">
+          <div class="dots" id="dots"></div>
+          <span style="font-size:12px;color:var(--og-text-muted)">点击刻度直达形态</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const btn = document.getElementById('themeToggle');
+    btn.onclick = () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      btn.textContent = next === 'dark' ? '切换浅色' : '切换深色';
+    };
+
+    const labels = [
+      'STATE A · NEURAL SPHERE',
+      'STATE B · MCP ORBIT RING',
+      'STATE C · MULTI-AGENT HELIX',
+      'STATE D · EVAL CUBIC LATTICE'
+    ];
+    const COUNT = 2600;
+    const shapes = [0, 1, 2, 3].map((type) => {
+      const arr = new Float32Array(COUNT * 3);
+      for (let i = 0; i < COUNT; i++) {
+        const u = Math.random(), v = Math.random();
+        let x = 0, y = 0, z = 0;
+        if (type === 0) {
+          const theta = u * Math.PI * 2;
+          const phi = Math.acos(2 * v - 1);
+          const r = 1.15 + (Math.random() - 0.5) * 0.14;
+          x = r * Math.sin(phi) * Math.cos(theta);
+          y = r * Math.sin(phi) * Math.sin(theta);
+          z = r * Math.cos(phi);
+        } else if (type === 1) {
+          const a = u * Math.PI * 2, b = v * Math.PI * 2;
+          const R = 1.15, r = 0.34;
+          x = (R + r * Math.cos(b)) * Math.cos(a);
+          y = r * Math.sin(b) * 1.1;
+          z = (R + r * Math.cos(b)) * Math.sin(a);
+        } else if (type === 2) {
+          const t = (i / COUNT) * Math.PI * 8 - Math.PI * 4;
+          const strand = i % 2 === 0 ? 1 : -1;
+          const rad = 0.78 + (Math.random() - 0.5) * 0.16;
+          x = Math.cos(t) * rad * strand;
+          y = (t / (Math.PI * 4)) * 1.25;
+          z = Math.sin(t) * rad * strand;
+        } else {
+          const side = Math.cbrt(COUNT) | 0;
+          const ix = i % side, iy = ((i / side) | 0) % side, iz = ((i / (side * side)) | 0);
+          x = (ix / side - 0.5) * 1.85 + (Math.random() - 0.5) * 0.04;
+          y = (iy / side - 0.5) * 1.85 + (Math.random() - 0.5) * 0.04;
+          z = (iz / side - 0.5) * 1.85 + (Math.random() - 0.5) * 0.04;
+        }
+        arr[i * 3] = x; arr[i * 3 + 1] = y; arr[i * 3 + 2] = z;
+      }
+      return arr;
+    });
+
+    const canvas = document.getElementById('glCanvas');
+    const gl = canvas.getContext('webgl', { alpha: true, antialias: true });
+    const vsSrc = `
+      attribute vec3 aFrom;
+      attribute vec3 aTo;
+      uniform float uMix;
+      uniform float uAngle;
+      uniform float uAspect;
+      varying float vDepth;
+      void main() {
+        float m = uMix * uMix * (3.0 - 2.0 * uMix);
+        vec3 p = mix(aFrom, aTo, m);
+        float c = cos(uAngle), s = sin(uAngle);
+        vec3 r = vec3(p.x * c - p.z * s, p.y, p.x * s + p.z * c);
+        float z = r.z + 3.6;
+        gl_Position = vec4(r.x / (z * 0.55 * uAspect), r.y / (z * 0.55), r.z * 0.1, 1.0);
+        gl_PointSize = clamp(10.0 / z, 1.6, 4.2);
+        vDepth = clamp((r.z + 1.5) / 3.0, 0.25, 1.0);
+      }
+    `;
+    const fsSrc = `
+      precision mediump float;
+      varying float vDepth;
+      uniform vec3 uColor;
+      void main() {
+        vec2 d = gl_PointCoord - 0.5;
+        float dist = length(d);
+        if (dist > 0.5) discard;
+        float alpha = smoothstep(0.5, 0.08, dist) * vDepth * 0.92;
+        gl_FragColor = vec4(uColor, alpha);
+      }
+    `;
+    const compile = (type, src) => {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src); gl.compileShader(sh); return sh;
+    };
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(prog); gl.useProgram(prog);
+
+    const bufFrom = gl.createBuffer(), bufTo = gl.createBuffer();
+    const locFrom = gl.getAttribLocation(prog, 'aFrom');
+    const locTo = gl.getAttribLocation(prog, 'aTo');
+    const uMix = gl.getUniformLocation(prog, 'uMix');
+    const uAngle = gl.getUniformLocation(prog, 'uAngle');
+    const uAspect = gl.getUniformLocation(prog, 'uAspect');
+    const uColor = gl.getUniformLocation(prog, 'uColor');
+
+    const upload = (fromIdx, toIdx) => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, bufFrom);
+      gl.bufferData(gl.ARRAY_BUFFER, shapes[fromIdx], gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(locFrom);
+      gl.vertexAttribPointer(locFrom, 3, gl.FLOAT, false, 0, 0);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, bufTo);
+      gl.bufferData(gl.ARRAY_BUFFER, shapes[toIdx], gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(locTo);
+      gl.vertexAttribPointer(locTo, 3, gl.FLOAT, false, 0, 0);
+    };
+
+    const colors = [[0.39, 0.64, 1.0], [0.20, 0.83, 0.60], [0.46, 0.72, 1.0], [0.96, 0.72, 0.33]];
+    let cur = 0, prev = 0, morph = 1, paused = false, angle = 0;
+    const track = document.getElementById('slidesTrack');
+    const labelEl = document.getElementById('shapeLabel');
+    const statusPill = document.getElementById('statusPill');
+    const dotsWrap = document.getElementById('dots');
+
+    const dotBtns = labels.map((_, i) => {
+      const b = document.createElement('button');
+      b.className = 'dot-btn' + (i === 0 ? ' active' : '');
+      b.ariaLabel = `切换形态 ${i + 1}`;
+      b.onclick = () => goTo(i);
+      dotsWrap.appendChild(b);
+      return b;
+    });
+
+    function goTo(idx) {
+      if (idx === cur) return;
+      prev = cur; cur = idx; morph = 0;
+      upload(prev, cur);
+      track.style.transform = `translate3d(-${cur * 100}%, 0, 0)`;
+      labelEl.textContent = labels[cur];
+      dotBtns.forEach((b, i) => b.classList.toggle('active', i === cur));
+    }
+
+    upload(0, 0);
+    const stage = document.getElementById('morphStage');
+    stage.addEventListener('mouseenter', () => {
+      paused = true; statusPill.textContent = 'PAUSED · 已悬停暂停'; statusPill.classList.add('paused');
+    });
+    stage.addEventListener('mouseleave', () => {
+      paused = false; statusPill.textContent = 'AUTO PLAY · 鼠标悬停暂停'; statusPill.classList.remove('paused');
+    });
+
+    setInterval(() => { if (!paused && !document.hidden) goTo((cur + 1) % labels.length); }, 3600);
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = canvas.clientWidth * dpr;
+      canvas.height = canvas.clientHeight * dpr;
+      gl.viewport(0, 0, canvas.width, canvas.height);
+    };
+    window.addEventListener('resize', resize);
+    resize();
+
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    const loop = () => {
+      angle += 0.006;
+      if (morph < 1) morph = Math.min(1, morph + 0.025);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform1f(uMix, morph);
+      gl.uniform1f(uAngle, angle);
+      gl.uniform1f(uAspect, canvas.width / Math.max(canvas.height, 1));
+      const c = colors[cur];
+      gl.uniform3f(uColor, c[0], c[1], c[2]);
+      gl.drawArrays(gl.POINTS, 0, COUNT);
+      requestAnimationFrame(loop);
+    };
+    loop();
+  </script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo 03 · 基于滚动的 S 型路径动画（5 门课程串联）</title>
+  <link rel="stylesheet" href="./optical-base.css" />
+  <style>
+    .wrap { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; padding: 120px 24px 160px; }
+    .head { text-align: center; max-width: 680px; margin: 0 auto 72px; }
+    .head h1 { font-size: clamp(30px, 4.4vw, 48px); margin: 0 0 12px; letter-spacing: -0.03em; }
+    .head p { margin: 0; color: var(--og-text-secondary); }
+
+    .path-stage { position: relative; min-height: 1520px; }
+    .path-svg {
+      position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1;
+    }
+    .course-nodes { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 140px; padding: 30px 0; }
+    .course-row { display: flex; width: 100%; }
+    .course-row.left { justify-content: flex-start; }
+    .course-row.right { justify-content: flex-end; }
+    .course-card {
+      width: min(440px, 100%); padding: 26px 28px;
+      opacity: 0.35; transform: translateY(14px) scale(0.98);
+      transition: opacity 0.55s var(--og-ease-fluid), transform 0.55s var(--og-ease-fluid), border-color 0.45s;
+    }
+    .course-card.active {
+      opacity: 1; transform: translateY(0) scale(1);
+      border-color: var(--og-accent);
+    }
+    .course-step { font-family: ui-monospace, monospace; font-size: 12px; color: var(--og-accent); margin-bottom: 6px; display: block; }
+    .course-card h3 { margin: 0 0 8px; font-size: 21px; }
+    .course-card p { margin: 0; color: var(--og-text-secondary); font-size: 14px; }
+    @media (max-width: 820px) {
+      .path-svg { opacity: 0.25; }
+      .course-row.left, .course-row.right { justify-content: center; }
+      .course-nodes { gap: 48px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="demo-topbar">
+    <a href="./index.html">← 返回实验室</a>
+    <span class="badge">03 · Scroll SVG S-Path</span>
+    <button class="demo-theme-btn" id="themeToggle">切换浅色</button>
+  </header>
+
+  <main class="wrap">
+    <div class="head">
+      <h1>S 型滚动路径串联 5 门核心实战课</h1>
+      <p>向下滚动，发光曲线随滚动进度实时生长，前沿光点抵达每个节点时依次点亮课程卡片。</p>
+    </div>
+
+    <section class="path-stage" id="pathStage">
+      <svg class="path-svg" viewBox="0 0 1000 1500" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="sGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#63A4FF" />
+            <stop offset="50%" stop-color="#34D399" />
+            <stop offset="100%" stop-color="#F4B854" />
+          </linearGradient>
+        </defs>
+        <path id="trackBg" d="M 240 110 C 780 180, 820 340, 760 430 C 700 520, 220 560, 240 740 C 260 920, 790 940, 760 1090 C 730 1240, 280 1290, 250 1400"
+              fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="3" stroke-dasharray="6 8" />
+        <path id="trackActive" d="M 240 110 C 780 180, 820 340, 760 430 C 700 520, 220 560, 240 740 C 260 920, 790 940, 760 1090 C 730 1240, 280 1290, 250 1400"
+              fill="none" stroke="url(#sGrad)" stroke-width="4" stroke-linecap="round" />
+        <circle id="leadDot" cx="240" cy="110" r="8" fill="#B8D8FF" />
+      </svg>
+
+      <div class="course-nodes">
+        <div class="course-row left"><article class="og-glass-card course-card" data-threshold="0.02"><span class="course-step">COURSE 01 · 20 核心章</span><h3>ExportFlow 异步导出中心</h3><p>夯实全栈异步任务投递、实时进度与流式生成底座，为长任务 Agent 铺路。</p></article></div>
+        <div class="course-row right"><article class="og-glass-card course-card" data-threshold="0.25"><span class="course-step">COURSE 02 · 19 核心章</span><h3>AI Course Create Studio</h3><p>将单次模型调用演进为可编排、可人工干预、可断点恢复的多步骤 Agent。</p></article></div>
+        <div class="course-row left"><article class="og-glass-card course-card" data-threshold="0.50"><span class="course-step">COURSE 03 · DELIVERYFLOW 01</span><h3>SpecCraft 需求与研发规格</h3><p>从一句模糊需求出发，澄清事实缺口，经人工准出收敛为 PRD 与技术规格。</p></article></div>
+        <div class="course-row right"><article class="og-glass-card course-card" data-threshold="0.74"><span class="course-step">COURSE 04 · DELIVERYFLOW 02</span><h3>CodePilot 受控代码实施</h3><p>在隔离工作区接收已批准规格，自主拆解任务、实施变更并交付候选 PR。</p></article></div>
+        <div class="course-row left"><article class="og-glass-card course-card" data-threshold="0.92"><span class="course-step">COURSE 05 · DELIVERYFLOW 03</span><h3>QualiFlow 验证与质量证据</h3><p>围绕候选变更完成代码审阅、分层测试与修复复验，产出可追溯准出证据。</p></article></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const btn = document.getElementById('themeToggle');
+    btn.onclick = () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      btn.textContent = next === 'dark' ? '切换浅色' : '切换深色';
+    };
+
+    const stage = document.getElementById('pathStage');
+    const path = document.getElementById('trackActive');
+    const dot = document.getElementById('leadDot');
+    const cards = [...document.querySelectorAll('.course-card')];
+    const totalLen = path.getTotalLength();
+    path.style.strokeDasharray = totalLen;
+    path.style.strokeDashoffset = totalLen;
+
+    let raf = false;
+    const render = () => {
+      const rect = stage.getBoundingClientRect();
+      const viewportH = window.innerHeight;
+      const p = Math.min(Math.max((viewportH * 0.55 - rect.top) / Math.max(rect.height - viewportH * 0.25, 1), 0), 1);
+      path.style.strokeDashoffset = totalLen * (1 - p);
+      const pt = path.getPointAtLength(totalLen * p);
+      dot.setAttribute('cx', pt.x.toFixed(1));
+      dot.setAttribute('cy', pt.y.toFixed(1));
+      cards.forEach((c) => {
+        c.classList.toggle('active', p >= Number(c.dataset.threshold));
+      });
+      raf = false;
+    };
+    window.addEventListener('scroll', () => {
+      if (!raf) { raf = true; requestAnimationFrame(render); }
+    }, { passive: true });
+    render();
+  </script>
+</body>
+</html>

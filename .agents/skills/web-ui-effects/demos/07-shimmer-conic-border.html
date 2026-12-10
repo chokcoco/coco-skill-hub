@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo 07 · 精密流光边框效果</title>
+  <link rel="stylesheet" href="./optical-base.css" />
+  <style>
+    @property --shimmer-angle {
+      syntax: "<angle>";
+      initial-value: 0deg;
+      inherits: false;
+    }
+    @keyframes shimmerSpin {
+      to { --shimmer-angle: 360deg; }
+    }
+    .wrap { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; padding: 130px 24px 100px; }
+    .head { text-align: center; max-width: 640px; margin: 0 auto 48px; }
+    .head h1 { margin: 0 0 10px; font-size: clamp(28px, 4vw, 44px); letter-spacing: -0.03em; }
+    .head p { margin: 0; color: var(--og-text-secondary); }
+
+    .shimmer-card {
+      position: relative; border-radius: 24px; padding: 1.5px; overflow: hidden;
+      background: conic-gradient(
+        from var(--shimmer-angle),
+        transparent 0deg,
+        transparent 250deg,
+        rgba(99, 164, 255, 0.85) 305deg,
+        rgba(184, 216, 255, 1) 330deg,
+        rgba(52, 211, 153, 0.75) 348deg,
+        transparent 360deg
+      );
+      animation: shimmerSpin 5.5s linear infinite;
+      box-shadow: var(--og-shadow-glass);
+    }
+    .shimmer-inner {
+      border-radius: 22.5px; padding: 42px 38px;
+      background: var(--og-surface-solid);
+      display: flex; align-items: center; justify-content: space-between; gap: 28px; flex-wrap: wrap;
+    }
+    .shimmer-inner h2 { margin: 0 0 8px; font-size: 26px; }
+    .shimmer-inner p { margin: 0; color: var(--og-text-secondary); max-width: 520px; }
+
+    .shimmer-cta {
+      position: relative; display: inline-flex; align-items: center; padding: 1.5px; border-radius: 999px;
+      text-decoration: none;
+      background: conic-gradient(from var(--shimmer-angle), transparent 220deg, #63A4FF 310deg, #B8D8FF 340deg, transparent 360deg);
+      animation: shimmerSpin 3.4s linear infinite;
+    }
+    .shimmer-cta span {
+      padding: 12px 26px; border-radius: 999px; background: var(--og-bg-elevated);
+      color: var(--og-text-primary); font-weight: 600; font-size: 14px;
+    }
+    .shimmer-cta:hover span { background: var(--og-accent); color: #fff; transition: background 0.25s; }
+  </style>
+</head>
+<body>
+  <header class="demo-topbar">
+    <a href="./index.html">← 返回实验室</a>
+    <span class="badge">07 · Conic Shimmer Border</span>
+    <button class="demo-theme-btn" id="themeToggle">切换浅色</button>
+  </header>
+
+  <main class="wrap">
+    <div class="head">
+      <h1>精密流光边框（Conic-Gradient Shimmer）</h1>
+      <p>使用原生 CSS <code>@property</code> 驱动 1.5px 细边上的冰蓝/翡翠光弧匀速巡航，克制聚焦核心行动召唤，单屏严格控制在 1–2 处。</p>
+    </div>
+
+    <section class="shimmer-card">
+      <div class="shimmer-inner">
+        <div>
+          <span style="font-family:ui-monospace,monospace;font-size:12px;color:var(--og-accent)">PRIMARY ACTION · 立即开启训练</span>
+          <h2>从全景图谱到 1,525 道真题闭环</h2>
+          <p>访客即可免费阅读 12 章入门导读、试读正式题库与首批 10 篇大厂面经；登录后解锁完整 5 门实战项目与云端学习进度。</p>
+        </div>
+        <a class="shimmer-cta" href="javascript:void(0)"><span>进入刷题工作台 →</span></a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const btn = document.getElementById('themeToggle');
+    btn.onclick = () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      btn.textContent = next === 'dark' ? '切换浅色' : '切换深色';
+    };
+  </script>
+</body>
+</html>

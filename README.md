@@ -12,6 +12,7 @@
 | [`technical-image-generation`](.agents/skills/technical-image-generation-skill/README.md) | 生成结构清晰、文字可读的技术插图 | 流程图、架构图、对比图、机制下钻图、数据故事图 |
 | [`gzh-cover-image-generator`](.agents/skills/gzh-cover-image-generator/README.md) | 生成标题内嵌、适合信息流传播的公众号封面 | `1800 x 766` 横版封面与多个创意候选 |
 | [`coco-humanizer-zh`](.agents/skills/coco-humanizer-zh/README.md) | 去除中文文本中的模板化 AI 腔 | 保留事实和术语的自然中文改稿与审校意见 |
+| [`web-ui-effects`](.agents/skills/web-ui-effects/README.md) | 高科技感 Web UI 光学材质与高级动效工程化 | 中英文动效词典、光学玻璃 Design Token、独立 Demo 与 13 组动效配方 |
 
 ## 效果预览
 
@@ -91,6 +92,49 @@
 </tr>
 </table>
 
+### 高科技前端动效（web-ui-effects）
+
+`web-ui-effects` 基于「80/20 苹果水玻璃 + 标准中英文动效词典 + 0 CLS / 60fps 铁律」，以下精选部分已落地的实效 DEMO GIF（完整 13 组动效见 [web-ui-effects 说明](.agents/skills/web-ui-effects/README.md)）：
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src=".agents/skills/web-ui-effects/assets/bg1.gif" alt="多层视差滚动与 Z 轴景深缩退" width="100%">
+<br><strong>多层视差滚动 + 柔焦渐显</strong>
+<br><sub>Hero 首屏标题上浮、按钮 Z 轴缩退与指标卡分翼飞出，配合下屏柔焦落位。</sub>
+</td>
+<td width="50%" valign="top">
+<img src=".agents/skills/web-ui-effects/assets/bg4.gif" alt="基于滚动的 S 型路径动画与端点烟花" width="100%">
+<br><strong>基于滚动的 S 型路径动画</strong>
+<br><sub>随滚轮进度绘制发光路径串联步骤节点，端点喷射金黄仙女棒火花并在首尾帧自动隐藏。</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src=".agents/skills/web-ui-effects/assets/bg5.gif" alt="3D 分层架构爆炸拆解" width="100%">
+<br><strong>3D 分层架构爆炸拆解</strong>
+<br><sub>将复杂架构拆分为四色半透明 3D 玻璃层板，支持呼吸悬浮与焦点高亮切换。</sub>
+</td>
+<td width="50%" valign="top">
+<img src=".agents/skills/web-ui-effects/assets/bg6.gif" alt="WebGL 3D 粒子多形态演化" width="100%">
+<br><strong>WebGL 3D 粒子多形态演化</strong>
+<br><sub>9,000+ 微粒在地球、分子晶格、DNA 与超环面间丝滑重组，支持 Hover 暂停横滑。</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src=".agents/skills/web-ui-effects/assets/bg8.gif" alt="芯片电路板多重路径动画" width="100%">
+<br><strong>芯片电路板多重路径动画</strong>
+<br><sub>中心芯片零位移居中，20 路 45° 倒角无遮挡走线辐射外围节点，点击触发同步超频脉冲。</sub>
+</td>
+<td width="50%" valign="top">
+<img src=".agents/skills/web-ui-effects/assets/bg9.gif" alt="按钮点击冲击波与粒子线条爆炸" width="100%">
+<br><strong>按钮冲击波与粒子线条爆炸</strong>
+<br><sub>顶层 Canvas 粒子池驱动，高频连点叠加双层阻尼冲击波与径向速度火花短线。</sub>
+</td>
+</tr>
+</table>
+
 ## 每个 Skill 能做什么
 
 ### teach-generator
@@ -147,6 +191,12 @@ Skill 不会直接堆出若干章节，而是先建立 `MISSION.md`、`RESOURCES
 
 [查看完整说明与审校边界](.agents/skills/coco-humanizer-zh/README.md)
 
+### web-ui-effects
+
+它把顶级科技官网的动效与光学质感拆解为可命名、可预览、可组合、零布局抖动的工程积木，解决给 AI 下达模糊提示词导致紫粉模板味或寡淡静态页的问题。内含标准中英文动效词典、80/20 苹果水玻璃 Design Token、0 CLS 与 60fps 性能护栏、独立 HTML Demo 实验室，以及 13 组已配备实效 GIF 的动效配方。
+
+[查看完整说明与 13 组动效预览](.agents/skills/web-ui-effects/README.md)
+
 ## 安装
 
 推荐使用 [`skills`](https://www.npmjs.com/package/skills) CLI。它会检测 Codex、Claude Code、Cursor 等 Agent，并把 Skill 安装到对应目录。
@@ -171,6 +221,9 @@ npx skills add chokcoco/coco-skill-hub --skill gzh-cover-image-generator
 
 # 中文去 AI 味
 npx skills add chokcoco/coco-skill-hub --skill coco-humanizer-zh
+
+# 高科技前端动效与光学材质
+npx skills add chokcoco/coco-skill-hub --skill web-ui-effects
 ```
 
 加上 `--global` 可以安装到用户级目录：
@@ -219,6 +272,10 @@ cp -R coco-skill-hub/.agents/skills/coco-humanizer-zh your-project/.agents/skill
 使用 $coco-humanizer-zh 审阅这篇中文技术文章，保留术语和事实，只修改有 AI 腔的句子。
 ```
 
+```text
+使用 $web-ui-effects，先为站点配置光学玻璃 Design Token，再按动效词典为首页加入滚动视差、S 型路径与粒子变形动效。
+```
+
 ## 仓库结构
 
 ```text
@@ -228,7 +285,8 @@ coco-skill-hub/
 │       ├── teach-generator/
 │       ├── technical-image-generation-skill/
 │       ├── gzh-cover-image-generator/
-│       └── coco-humanizer-zh/
+│       ├── coco-humanizer-zh/
+│       └── web-ui-effects/
 └── README.md
 ```
 

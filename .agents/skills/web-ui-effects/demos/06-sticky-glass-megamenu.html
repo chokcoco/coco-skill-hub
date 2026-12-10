@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo 06 · 吸顶磨砂导航 + 全页虚化悬停菜单</title>
+  <link rel="stylesheet" href="./optical-base.css" />
+  <style>
+    .nav-shell {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 14px 28px; display: flex; justify-content: center;
+    }
+    .nav-bar {
+      width: min(1120px, 100%); height: 58px; padding: 0 22px;
+      border-radius: 999px; display: flex; align-items: center; justify-content: space-between;
+      background: var(--og-surface-glass-strong);
+      backdrop-filter: blur(22px) saturate(165%); -webkit-backdrop-filter: blur(22px) saturate(165%);
+      border: 1px solid var(--og-border-hairline); box-shadow: var(--og-shadow-glass);
+    }
+    .nav-links { display: flex; gap: 8px; }
+    .nav-trigger {
+      background: transparent; border: 0; color: var(--og-text-secondary);
+      padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 500; cursor: pointer;
+      transition: background 0.25s, color 0.25s;
+    }
+    .nav-trigger:hover, .nav-trigger.open { background: var(--og-accent-soft); color: var(--og-text-primary); }
+
+    .page-blur-backdrop {
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(5, 8, 17, 0.42);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.35s var(--og-ease-fluid);
+    }
+    .page-blur-backdrop.visible { opacity: 1; pointer-events: auto; }
+
+    .mega-panel {
+      position: fixed; top: 82px; left: 50%; transform: translateX(-50%) translateY(-10px);
+      width: min(920px, calc(100vw - 32px)); z-index: 95; padding: 26px;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s var(--og-ease-fluid), transform 0.35s var(--og-ease-fluid);
+    }
+    .mega-panel.visible { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+    .mega-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .mega-item {
+      padding: 16px; border-radius: 14px; text-decoration: none; color: inherit;
+      border: 1px solid transparent; transition: background 0.25s, border-color 0.25s;
+    }
+    .mega-item:hover { background: var(--og-accent-soft); border-color: var(--og-border-hairline); }
+    .mega-item strong { display: block; font-size: 15px; margin-bottom: 4px; }
+    .mega-item span { font-size: 13px; color: var(--og-text-secondary); }
+
+    .content-body { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; padding: 140px 24px 120px; }
+    .content-body h1 { font-size: clamp(30px, 4vw, 46px); margin: 0 0 14px; }
+    .content-body p { color: var(--og-text-secondary); max-width: 680px; }
+    .dummy-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 40px; }
+    .dummy-card { padding: 28px; min-height: 180px; }
+    @media (max-width: 720px) {
+      .mega-grid, .dummy-cards { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="nav-shell" id="navShell">
+    <nav class="nav-bar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <a href="./index.html" style="color:var(--og-text-secondary);text-decoration:none;font-size:13px">← 实验室</a>
+        <strong style="font-size:15px">Agent Atlas</strong>
+      </div>
+      <div class="nav-links">
+        <button class="nav-trigger" data-menu="practice">刷题矩阵 ▾</button>
+        <button class="nav-trigger" data-menu="courses">项目实战 ▾</button>
+        <button class="nav-trigger" data-menu="guides">学习路线 ▾</button>
+      </div>
+      <button class="demo-theme-btn" id="themeToggle">切换浅色</button>
+    </nav>
+  </div>
+
+  <div class="page-blur-backdrop" id="backdrop"></div>
+  <section class="og-glass-card mega-panel" id="megaPanel" aria-live="polite"></section>
+
+  <main class="content-body">
+    <h1>悬停顶部菜单，观察全页背景柔焦虚化</h1>
+    <p>将鼠标移至「刷题矩阵」「项目实战」或「学习路线」，悬浮大菜单平滑展开，同时整页正文覆盖 14px 高斯虚化遮罩，确保注意力完全聚焦。支持按 Escape 关闭。</p>
+    <div class="dummy-cards">
+      <div class="og-glass-card dummy-card"><h3>背景内容区块 A</h3><p style="color:var(--og-text-secondary)">展开顶部大菜单时，下方正文会被柔和虚化压暗，消除文字叠穿干扰。</p></div>
+      <div class="og-glass-card dummy-card"><h3>背景内容区块 B</h3><p style="color:var(--og-text-secondary)">带有 120ms 离开缓冲延迟，鼠标从触发按钮滑向菜单面板不会意外闪烁关闭。</p></div>
+    </div>
+  </main>
+
+  <script>
+    const btn = document.getElementById('themeToggle');
+    btn.onclick = () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      btn.textContent = next === 'dark' ? '切换浅色' : '切换深色';
+    };
+
+    const MENUS = {
+      practice: [
+        { title: '正式题库 · 1,525 题', desc: '12 大工程分类，3.1 推荐答案 + 进阶理解' },
+        { title: '必刷 110 题', desc: '4 条备考冲刺路线 + 22 核心子考点' },
+        { title: '真题面经 · 2,065 题面', desc: '119 篇校招/社招/实习大厂原帖还原' }
+      ],
+      courses: [
+        { title: 'ExportFlow 异步导出中心', desc: '全栈异步任务与大文件流式生成底座' },
+        { title: 'AI Course Create Studio', desc: '可编排、可干预、可恢复多步骤 Agent' },
+        { title: 'DeliveryFlow 三部曲', desc: 'SpecCraft + CodePilot + QualiFlow 研发闭环' }
+      ],
+      guides: [
+        { title: '12 章系统入门导读', desc: '按 0→1 学习路线直达对应题库练习' },
+        { title: 'AI Agent 学习全景图', desc: '四阶段能力图谱 3D 分层拆解' },
+        { title: '高频技术 TAG 索引', desc: '按 MCP / LangGraph / RAG / HITL 组合刷题' }
+      ]
+    };
+
+    const panel = document.getElementById('megaPanel');
+    const backdrop = document.getElementById('backdrop');
+    const triggers = [...document.querySelectorAll('.nav-trigger')];
+    let closeTimer = null;
+
+    function openMenu(key) {
+      clearTimeout(closeTimer);
+      triggers.forEach((t) => t.classList.toggle('open', t.dataset.menu === key));
+      panel.innerHTML = `<div class="mega-grid">${MENUS[key].map((item) =>
+        `<a class="mega-item" href="javascript:void(0)"><strong>${item.title}</strong><span>${item.desc}</span></a>`
+      ).join('')}</div>`;
+      panel.classList.add('visible');
+      backdrop.classList.add('visible');
+    }
+    function scheduleClose() {
+      clearTimeout(closeTimer);
+      closeTimer = setTimeout(() => {
+        triggers.forEach((t) => t.classList.remove('open'));
+        panel.classList.remove('visible');
+        backdrop.classList.remove('visible');
+      }, 140);
+    }
+
+    triggers.forEach((t) => {
+      t.addEventListener('mouseenter', () => openMenu(t.dataset.menu));
+      t.addEventListener('focus', () => openMenu(t.dataset.menu));
+      t.addEventListener('mouseleave', scheduleClose);
+    });
+    panel.addEventListener('mouseenter', () => clearTimeout(closeTimer));
+    panel.addEventListener('mouseleave', scheduleClose);
+    backdrop.addEventListener('click', scheduleClose);
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') scheduleClose(); });
+  </script>
+</body>
+</html>

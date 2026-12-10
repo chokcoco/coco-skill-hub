@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo 10 · 芯片电路板多重路径动画</title>
+  <link rel="stylesheet" href="./optical-base.css" />
+  <style>
+    @keyframes pulseFlow {
+      from { stroke-dashoffset: 100; }
+      to { stroke-dashoffset: -40; }
+    }
+    .wrap { position: relative; z-index: 1; max-width: 1320px; margin: 0 auto; padding: 100px 24px 60px; }
+    .head { text-align: center; max-width: 720px; margin: 0 auto 24px; }
+    .head h1 { margin: 0 0 8px; font-size: clamp(24px, 3vw, 36px); letter-spacing: -0.03em; }
+    .head p { margin: 0; color: var(--og-text-secondary); font-size: 14px; }
+    .stage { position: relative; width: 100%; max-width: 1200px; margin: 0 auto; aspect-ratio: 1200 / 620; }
+    .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .trace-base { fill: none; stroke-width: 1.35; opacity: 0.22; transition: opacity 0.25s; }
+    .trace-pulse {
+      fill: none; stroke-width: 2.3; stroke-linecap: round; stroke-dasharray: 16 124;
+      animation: pulseFlow var(--dur, 3.2s) linear var(--delay, 0s) infinite;
+      transition: opacity 0.25s;
+    }
+    .stage.has-hover .tg:not(.hot) .trace-base { opacity: 0.08; }
+    .stage.has-hover .tg:not(.hot) .trace-pulse { opacity: 0.2; }
+    .tg.hot .trace-base { opacity: 0.78; stroke-width: 2; }
+    .tg.hot .trace-pulse { opacity: 1; stroke-width: 3.2; animation-duration: 1.2s; }
+    .cpu {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      width: 196px; height: 126px; border-radius: 18px;
+      border: 1px solid rgba(99, 164, 255, 0.5);
+      background: linear-gradient(155deg, rgba(16, 28, 54, 0.96), rgba(7, 13, 28, 0.98));
+      color: #f3f7ff; display: grid; place-items: center; cursor: pointer; z-index: 6;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+    .cpu strong { font-size: 24px; display: block; }
+    .cpu small { font-size: 11px; color: var(--og-text-secondary); }
+    .node {
+      position: absolute; transform: translate(-50%, -50%); z-index: 8;
+      padding: 6px 12px; border-radius: 10px; white-space: nowrap;
+      background: rgba(12, 20, 40, 0.85); border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #eef4ff; font-size: 12px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 7px; transition: transform 0.2s, border-color 0.2s;
+    }
+    .node:hover { transform: translate(-50%, -50%) scale(1.07); border-color: var(--tone); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--tone); }
+  </style>
+</head>
+<body>
+  <header class="demo-topbar">
+    <a href="./index.html">← 返回实验室</a>
+    <span class="badge">10 · Multi-Path CPU Circuit</span>
+    <button class="demo-theme-btn" id="themeToggle">切换浅色</button>
+  </header>
+  <main class="wrap">
+    <div class="head">
+      <h1>芯片电路板多重路径动画（Multi-Path CPU Circuit）</h1>
+      <p>中心核心芯片通过 45° 倒角 PCB 电路向四周 20 个技术节点发射交错流光脉冲，悬停节点点亮专属电路，点击中心芯片触发全链路超频脉冲。</p>
+    </div>
+    <div class="stage" id="stage">
+      <svg id="svg" viewBox="0 0 1200 620"></svg>
+      <button class="cpu" id="cpuBtn"><div><strong>AI Agent</strong><small>点击触发超频脉冲</small></div></button>
+    </div>
+  </main>
+  <script>
+    const btn = document.getElementById('themeToggle');
+    btn.onclick = () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      btn.textContent = next === 'dark' ? '切换浅色' : '切换深色';
+    };
+    const NODES = [
+      ['LangGraph','#63A4FF',190,74,530,247,'top'], ['Multi-Agent','#63A4FF',395,58,565,247,'top'],
+      ['ReAct Loop','#63A4FF',600,48,600,247,'top'], ['Context Eng','#63A4FF',805,58,635,247,'top'], ['HITL 审批','#63A4FF',1010,74,670,247,'top'],
+      ['MCP 协议','#34D399',1085,175,698,266,'right'], ['Tool Calling','#34D399',1100,246,698,288,'right'],
+      ['Function Call','#34D399',1100,310,698,310,'right'], ['Agent Skills','#34D399',1100,374,698,332,'right'], ['LangChain','#34D399',1085,445,698,354,'right'],
+      ['Hybrid RAG','#F4B854',1010,546,670,373,'bottom'], ['Rerank 重排','#F4B854',805,562,635,373,'bottom'],
+      ['GraphRAG','#F4B854',600,572,600,373,'bottom'], ['Long Memory','#F4B854',395,562,565,373,'bottom'], ['Checkpoint','#F4B854',190,546,530,373,'bottom'],
+      ['LLM-as-Judge','#A5B4FC',115,445,502,354,'left'], ['Prompt 安全','#A5B4FC',100,374,502,332,'left'],
+      ['Claude / Codex','#A5B4FC',100,310,502,310,'left'], ['LoRA / QLoRA','#A5B4FC',100,246,502,288,'left'], ['Token 路由','#A5B4FC',115,175,502,266,'left'],
+    ];
+    const svg = document.getElementById('svg');
+    const stage = document.getElementById('stage');
+    const ns = 'http://www.w3.org/2000/svg';
+    NODES.forEach(([label, tone, x, y, px, py, side], i) => {
+      let d = '';
+      if (side === 'top') {
+        const my = py - 52 - Math.min(Math.abs(px - x) * 0.12, 38);
+        const dir = x > px ? 1 : -1, b = Math.min(Math.abs(x - px) * 0.35, 34);
+        d = Math.abs(px - x) < 2 ? `M ${px} ${py} L ${x} ${y + 18}` : `M ${px} ${py} L ${px} ${my + b} L ${px + dir * b} ${my} L ${x - dir * b} ${my} L ${x} ${my - b} L ${x} ${y + 18}`;
+      } else if (side === 'bottom') {
+        const my = py + 52 + Math.min(Math.abs(px - x) * 0.12, 38);
+        const dir = x > px ? 1 : -1, b = Math.min(Math.abs(x - px) * 0.35, 34);
+        d = Math.abs(px - x) < 2 ? `M ${px} ${py} L ${x} ${y - 18}` : `M ${px} ${py} L ${px} ${my - b} L ${px + dir * b} ${my} L ${x - dir * b} ${my} L ${x} ${my + b} L ${x} ${y - 18}`;
+      } else if (side === 'right') {
+        const bx = px + 70 + Math.abs(py - y) * 0.3, dir = y > py ? 1 : -1, b = Math.min(Math.abs(y - py) * 0.45, 40);
+        d = Math.abs(py - y) < 2 ? `M ${px} ${py} L ${x - 62} ${y}` : `M ${px} ${py} L ${bx} ${py} L ${bx + b} ${py + dir * b} L ${bx + b} ${y} L ${x - 62} ${y}`;
+      } else {
+        const bx = px - 70 - Math.abs(py - y) * 0.3, dir = y > py ? 1 : -1, b = Math.min(Math.abs(y - py) * 0.45, 40);
+        d = Math.abs(py - y) < 2 ? `M ${px} ${py} L ${x + 62} ${y}` : `M ${px} ${py} L ${bx} ${py} L ${bx - b} ${py + dir * b} L ${bx - b} ${y} L ${x + 62} ${y}`;
+      }
+      const g = document.createElementNS(ns, 'g');
+      g.classList.add('tg');
+      g.dataset.idx = i;
+      const p1 = document.createElementNS(ns, 'path'); p1.setAttribute('d', d); p1.setAttribute('stroke', tone); p1.classList.add('trace-base');
+      const p2 = document.createElementNS(ns, 'path'); p2.setAttribute('d', d); p2.setAttribute('stroke', tone); p2.setAttribute('pathLength', '100'); p2.classList.add('trace-pulse');
+      p2.style.setProperty('--dur', `${2.8 + (i % 5) * 0.25}s`); p2.style.setProperty('--delay', `${(i % 7) * 0.25}s`);
+      g.append(p1, p2); svg.appendChild(g);
+
+      const n = document.createElement('button');
+      n.className = 'node'; n.style.left = `${(x / 1200) * 100}%`; n.style.top = `${(y / 620) * 100}%`; n.style.setProperty('--tone', tone);
+      n.innerHTML = `<span class="dot"></span><span>${label}</span>`;
+      n.onmouseenter = () => { stage.classList.add('has-hover'); g.classList.add('hot'); };
+      n.onmouseleave = () => { stage.classList.remove('has-hover'); g.classList.remove('hot'); };
+      stage.appendChild(n);
+    });
+    document.getElementById('cpuBtn').onclick = () => {
+      document.querySelectorAll('.trace-pulse').forEach((p) => { p.style.animationDuration = '1.1s'; });
+      setTimeout(() => document.querySelectorAll('.trace-pulse').forEach((p, i) => { p.style.animationDuration = `${2.8 + (i % 5) * 0.25}s`; }), 1400);
+    };
+  </script>
+</body>
+</html>

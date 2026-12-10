@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Effect 11 · Interactive Button Shockwave & Spark-Line Burst</title>
+  <link rel="stylesheet" href="./optical-base.css" />
+  <style>
+    .fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 90;
+    }
+    .stage {
+      min-height: 100vh;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 110px 24px 72px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 36px;
+    }
+    .head h1 {
+      margin: 8px 0 12px;
+      font-size: clamp(28px, 4vw, 44px);
+      letter-spacing: -0.03em;
+    }
+    .head p {
+      margin: 0 auto;
+      max-width: 660px;
+      color: var(--og-text-secondary);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+    .btn-matrix {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+    }
+    .burst-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 24px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--og-text-primary);
+      background: var(--og-surface-glass);
+      backdrop-filter: blur(16px) saturate(160%);
+      -webkit-backdrop-filter: blur(16px) saturate(160%);
+      border: 1px solid color-mix(in srgb, var(--btn-tone, #63A4FF) 40%, rgba(255, 255, 255, 0.14));
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, box-shadow 0.2s;
+    }
+    .burst-btn::after {
+      content: "";
+      position: absolute;
+      inset: -7px;
+      border-radius: 18px;
+      border: 1px dashed var(--btn-tone, #63A4FF);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .burst-btn:hover {
+      transform: scale(1.06);
+      border-color: var(--btn-tone, #63A4FF);
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.48),
+        0 0 26px color-mix(in srgb, var(--btn-tone, #63A4FF) 42%, transparent),
+        inset 0 1px 0 rgba(255, 255, 255, 0.38);
+    }
+    .burst-btn:hover::after {
+      opacity: 0.72;
+      transform: scale(1.03);
+    }
+    /* Zero-displacement active feedback: scale gently in-place without XY jump */
+    .burst-btn:active {
+      transform: scale(0.98);
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--btn-tone, #63A4FF);
+      box-shadow: 0 0 10px var(--btn-tone, #63A4FF);
+    }
+    .core-trigger {
+      padding: 20px 36px;
+      border-radius: 20px;
+      font-size: 18px;
+      letter-spacing: -0.01em;
+      background:
+        radial-gradient(circle at 50% 25%, rgba(99, 164, 255, 0.26), transparent 70%),
+        var(--og-surface-glass-strong);
+    }
+    /* Strict zero-movement mode (like Central CPU Core) */
+    .core-trigger:hover,
+    .core-trigger:active {
+      transform: none !important;
+    }
+    .hud-counter {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      color: var(--og-text-muted);
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--og-border-hairline);
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .hud-counter b {
+      color: var(--og-accent-bright);
+    }
+  </style>
+</head>
+<body>
+  <header class="demo-topbar">
+    <a class="badge" href="./index.html" style="text-decoration:none">← 返回实验室</a>
+    <strong>11 · Interactive Button Shockwave & Spark-Line Burst</strong>
+    <button class="demo-theme-btn" id="themeToggle">切换浅色</button>
+  </header>
+
+  <canvas class="fx-canvas" id="fxCanvas" aria-hidden="true"></canvas>
+
+  <main class="stage">
+    <div class="head">
+      <span class="badge">RAPID-CLICK CANVAS FX · ZERO DOM THRASHING</span>
+      <h1>按钮点击冲击波与粒子线条爆炸</h1>
+      <p>
+        支持<strong>高频连续快速点击</strong>：所有冲击波双环与径向速度火花短线均在顶层单一固定透明 Canvas 中叠加渲染，零 DOM 节点创建开销；同时锁定按钮几何中心，快速连点绝不发生位移跳动。
+      </p>
+    </div>
+
+    <button class="burst-btn core-trigger" style="--btn-tone:#63A4FF" data-tone="#63A4FF" data-power="1.85">
+      <span class="dot"></span>
+      <span>快速连点 · 核心超频脉冲（0px 位移锁定）</span>
+    </button>
+
+    <div class="btn-matrix">
+      <button class="burst-btn" style="--btn-tone:#63A4FF" data-tone="#63A4FF" data-power="1.35">
+        <span class="dot"></span>
+        <span>Function Calling</span>
+      </button>
+      <button class="burst-btn" style="--btn-tone:#34D399" data-tone="#34D399" data-power="1.35">
+        <span class="dot"></span>
+        <span>MCP 工具协议</span>
+      </button>
+      <button class="burst-btn" style="--btn-tone:#F4B854" data-tone="#F4B854" data-power="1.35">
+        <span class="dot"></span>
+        <span>Hybrid RAG & Rerank</span>
+      </button>
+      <button class="burst-btn" style="--btn-tone:#C084FC" data-tone="#C084FC" data-power="1.35">
+        <span class="dot"></span>
+        <span>Prompt Injection 防御</span>
+      </button>
+    </div>
+
+    <div class="hud-counter">
+      活跃冲击波环：<b id="ringCount">0</b> · 活跃火花流光线：<b id="sparkCount">0</b> · 累计连击：<b id="comboCount">0</b>
+    </div>
+  </main>
+
+  <script>
+    const canvas = document.getElementById("fxCanvas");
+    const ctx = canvas.getContext("2d");
+    const ringEl = document.getElementById("ringCount");
+    const sparkEl = document.getElementById("sparkCount");
+    const comboEl = document.getElementById("comboCount");
+
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let combo = 0;
+
+    function resize() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    const shockwaves = [];
+    const sparks = [];
+
+    function triggerOpticalBurst(x, y, color = "#63A4FF", intensity = 1.35) {
+      shockwaves.push({
+        x, y, r: 12,
+        maxR: 115 * intensity + 35,
+        alpha: 0.92,
+        color,
+        lineWidth: 2.2,
+      });
+      if (intensity >= 1) {
+        shockwaves.push({
+          x, y, r: 4,
+          maxR: 72 * intensity + 20,
+          alpha: 0.72,
+          color: "#E0F2FE",
+          lineWidth: 1.25,
+        });
+      }
+      const count = Math.round(28 * intensity);
+      for (let i = 0; i < count; i++) {
+        const angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.22;
+        const speed = (3.2 + Math.random() * 6.8) * Math.sqrt(intensity);
+        const len = 10 + Math.random() * 22 * intensity;
+        sparks.push({
+          x: x + Math.cos(angle) * 10,
+          y: y + Math.sin(angle) * 10,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          len,
+          life: 1,
+          decay: 0.024 + Math.random() * 0.02,
+          color: i % 4 === 0 ? "#F8FAFC" : i % 3 === 0 ? "#34D399" : color,
+        });
+      }
+    }
+
+    document.querySelectorAll(".burst-btn").forEach((btn) => {
+      const tone = btn.dataset.tone || "#63A4FF";
+      const power = parseFloat(btn.dataset.power || "1.35");
+      btn.addEventListener("mouseenter", () => {
+        const r = btn.getBoundingClientRect();
+        triggerOpticalBurst(r.left + r.width / 2, r.top + r.height / 2, tone, 0.55);
+      });
+      btn.addEventListener("click", () => {
+        const r = btn.getBoundingClientRect();
+        combo += 1;
+        comboEl.textContent = String(combo);
+        triggerOpticalBurst(r.left + r.width / 2, r.top + r.height / 2, tone, power);
+      });
+    });
+
+    function tick() {
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i];
+        sw.r += (sw.maxR - sw.r) * 0.13;
+        sw.alpha *= 0.91;
+        if (sw.alpha < 0.02) {
+          shockwaves.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+        ctx.strokeStyle = sw.color;
+        ctx.globalAlpha = sw.alpha;
+        ctx.lineWidth = sw.lineWidth;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const sp = sparks[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.vx *= 0.94;
+        sp.vy *= 0.94;
+        sp.life -= sp.decay;
+        if (sp.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        const norm = Math.hypot(sp.vx, sp.vy) || 1;
+        const tx = sp.x - (sp.vx / norm) * sp.len * sp.life;
+        const ty = sp.y - (sp.vy / norm) * sp.len * sp.life;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.strokeStyle = sp.color;
+        ctx.globalAlpha = Math.max(0, sp.life);
+        ctx.lineWidth = 1.85;
+        ctx.lineCap = "round";
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(sp.x, sp.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ringEl.textContent = String(shockwaves.length);
+      sparkEl.textContent = String(sparks.length);
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+
+    const tBtn = document.getElementById("themeToggle");
+    tBtn.addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      tBtn.textContent = next === "dark" ? "切换浅色" : "切换深色";
+    });
+  </script>
+</body>
+</html>

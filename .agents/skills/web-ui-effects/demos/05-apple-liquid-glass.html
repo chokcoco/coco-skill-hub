@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo 05 · 苹果水玻璃内容卡（二八法则 + 1px 折光边）</title>
+  <link rel="stylesheet" href="./optical-base.css" />
+  <style>
+    .wrap { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 120px 24px 100px; }
+    .ambient-field {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(520px circle at 18% 28%, rgba(99, 164, 255, 0.16), transparent 65%),
+        radial-gradient(460px circle at 80% 35%, rgba(52, 211, 153, 0.13), transparent 65%),
+        radial-gradient(420px circle at 52% 80%, rgba(244, 184, 84, 0.11), transparent 68%);
+    }
+    .head { max-width: 720px; margin-bottom: 42px; }
+    .head h1 { margin: 0 0 10px; font-size: clamp(28px, 4.2vw, 44px); letter-spacing: -0.03em; }
+    .head p { margin: 0; color: var(--og-text-secondary); }
+    .glass-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; }
+
+    .liquid-card {
+      padding: 28px; cursor: default;
+      transition: transform 0.35s var(--og-ease-fluid), background 0.35s;
+    }
+    .liquid-card::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+      background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 20%), rgba(255, 255, 255, 0.12), transparent 62%);
+      transition: opacity 0.3s;
+    }
+    .liquid-card:hover { transform: translateY(-4px); background: var(--og-surface-glass-hover); }
+    .liquid-card:hover::before { opacity: 1; }
+    .accent-dot {
+      width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 8px;
+      background: var(--tone, var(--og-accent));
+    }
+    .card-kicker { display: flex; align-items: center; font-family: ui-monospace, monospace; font-size: 12px; color: var(--og-text-secondary); margin-bottom: 14px; }
+    .liquid-card h3 { margin: 0 0 10px; font-size: 21px; }
+    .liquid-card p { margin: 0 0 18px; color: var(--og-text-secondary); font-size: 14px; }
+    .metric { font-family: ui-monospace, monospace; font-size: 26px; font-weight: 700; color: var(--og-text-primary); }
+  </style>
+</head>
+<body>
+  <div class="ambient-field"></div>
+  <header class="demo-topbar">
+    <a href="./index.html">← 返回实验室</a>
+    <span class="badge">05 · Apple Liquid Glass 20/80</span>
+    <button class="demo-theme-btn" id="themeToggle">切换浅色</button>
+  </header>
+
+  <main class="wrap">
+    <div class="head">
+      <h1>苹果水玻璃二八法则内容卡</h1>
+      <p>80% 中性通透液态玻璃 + 1px 顶部折光细边 + 20% 局部克制色场（深蓝/翡翠/琥珀），移动鼠标观察镜面高光追踪，严禁廉价紫粉霓虹。</p>
+    </div>
+
+    <section class="glass-grid">
+      <article class="og-glass-card liquid-card" style="--tone: #63A4FF">
+        <div class="card-kicker"><span class="accent-dot"></span>OPTICAL BLUE · 题库练习</div>
+        <h3>1,525 道 3.1 结构面试题</h3>
+        <p>每道技术题均分「推荐答案」与「进阶理解」，直接衔接真实工程状态与接口。</p>
+        <div class="metric">1,525 <span style="font-size:13px;color:var(--og-text-muted)">/ 12 分类</span></div>
+      </article>
+
+      <article class="og-glass-card liquid-card" style="--tone: #34D399">
+        <div class="card-kicker"><span class="accent-dot"></span>EMERALD · 必刷 110 题</div>
+        <h3>4 条冲刺备考路线</h3>
+        <p>7 天突击、后端转型、前端全栈与进阶专题，独立进度追踪并关联正式题库。</p>
+        <div class="metric">110 <span style="font-size:13px;color:var(--og-text-muted)">/ 22 子考点</span></div>
+      </article>
+
+      <article class="og-glass-card liquid-card" style="--tone: #F4B854">
+        <div class="card-kicker"><span class="accent-dot"></span>AMBER · 真题面经</div>
+        <h3>2,065 条原帖真题题面</h3>
+        <p>完整保留校招、社招与实习各轮次原帖顺序，支持按公司、渠道与轮次秒筛。</p>
+        <div class="metric">119 篇 <span style="font-size:13px;color:var(--og-text-muted)">/ 2,065 题面</span></div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const btn = document.getElementById('themeToggle');
+    btn.onclick = () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      btn.textContent = next === 'dark' ? '切换浅色' : '切换深色';
+    };
+    document.querySelectorAll('.liquid-card').forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        card.style.setProperty('--my', `${e.clientY - r.top}px`);
+      });
+    });
+  </script>
+</body>
+</html>

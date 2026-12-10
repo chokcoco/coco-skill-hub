@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo 09 · 3D 分层架构爆炸拆解（AI Agent 学习全景图）</title>
+  <link rel="stylesheet" href="./optical-base.css" />
+  <style>
+    .intro { position: relative; z-index: 1; text-align: center; padding: 120px 24px 40px; max-width: 720px; margin: 0 auto; }
+    .intro h1 { margin: 0 0 10px; font-size: clamp(28px, 4vw, 44px); letter-spacing: -0.03em; }
+    .intro p { margin: 0; color: var(--og-text-secondary); }
+
+    .exploded-track { position: relative; height: 280vh; }
+    .exploded-sticky {
+      position: sticky; top: 0; height: 100vh; max-width: 1240px; margin: 0 auto; padding: 84px 24px 36px;
+      display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 36px; align-items: center;
+    }
+    .rig-viewport {
+      position: relative; height: 520px; perspective: 2100px;
+      display: grid; place-items: center;
+    }
+    .stack-3d {
+      position: relative; width: min(460px, 90%); height: 280px;
+      transform-style: preserve-3d;
+      transform: rotateX(56deg) rotateZ(-30deg);
+    }
+    .layer-plate {
+      position: absolute; inset: 0; border-radius: 18px; padding: 20px 24px;
+      background: var(--og-surface-glass-strong);
+      border: 1px solid var(--og-border-hairline);
+      backdrop-filter: blur(18px);
+      display: flex; flex-direction: column; justify-content: space-between;
+      transition: transform 0.55s var(--og-ease-fluid), border-color 0.4s, opacity 0.4s, box-shadow 0.4s;
+      cursor: pointer;
+    }
+    .layer-plate.active {
+      border-color: var(--plate-tone, var(--og-accent));
+      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      opacity: 1;
+    }
+    .layer-plate:not(.active) { opacity: 0.46; }
+    .plate-tag { font-family: ui-monospace, monospace; font-size: 11px; color: var(--plate-tone, var(--og-accent)); }
+    .plate-title { font-size: 18px; font-weight: 700; }
+    .plate-sub { font-size: 12px; color: var(--og-text-secondary); }
+
+    .readout { padding: 34px; display: flex; flex-direction: column; gap: 14px; }
+    .readout-num { font-family: ui-monospace, monospace; font-size: 46px; font-weight: 700; line-height: 1; color: var(--og-accent); opacity: 0.9; }
+    .readout h2 { margin: 0; font-size: 26px; }
+    .readout p { margin: 0; color: var(--og-text-secondary); font-size: 15px; }
+    .readout-list { margin: 4px 0 0; padding-left: 18px; color: var(--og-text-secondary); font-size: 14px; display: grid; gap: 6px; }
+    .layer-tabs { display: flex; gap: 8px; margin-top: 12px; }
+    .layer-tab {
+      border: 1px solid var(--og-border-hairline); background: var(--og-surface-glass); color: var(--og-text-secondary);
+      border-radius: 10px; padding: 6px 12px; font-family: ui-monospace, monospace; font-size: 12px; cursor: pointer;
+    }
+    .layer-tab.active { border-color: var(--og-accent); color: var(--og-text-primary); background: var(--og-accent-soft); }
+
+    @media (max-width: 900px) {
+      .exploded-sticky { grid-template-columns: 1fr; height: auto; min-height: 100vh; }
+      .rig-viewport { height: 340px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="demo-topbar">
+    <a href="./index.html">← 返回实验室</a>
+    <span class="badge">09 · 3D Exploded Architecture</span>
+    <button class="demo-theme-btn" id="themeToggle">切换浅色</button>
+  </header>
+
+  <section class="intro">
+    <h1>AI Agent 开发学习全景图 · 3D 分层爆炸拆解</h1>
+    <p>向下滚动将「全景学习图」的 4 个阶段在 Z 轴优雅拉开，逐层聚焦拆解核心工程能力（也可直接点击层板或按钮切换）。</p>
+  </section>
+
+  <section class="exploded-track" id="expTrack">
+    <div class="exploded-sticky">
+      <div class="rig-viewport">
+        <div class="stack-3d" id="stack3d"></div>
+      </div>
+      <aside class="og-glass-card readout">
+        <span class="readout-num" id="rNum">01</span>
+        <h2 id="rTitle"></h2>
+        <p id="rDesc"></p>
+        <ul class="readout-list" id="rList"></ul>
+        <div class="layer-tabs" id="rTabs"></div>
+      </aside>
+    </div>
+  </section>
+
+  <script>
+    const btn = document.getElementById('themeToggle');
+    btn.onclick = () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      btn.textContent = next === 'dark' ? '切换浅色' : '切换深色';
+    };
+
+    const LAYERS = [
+      {
+        num: '01', tone: '#F4B854', tag: 'STAGE 01 · 0 → 0.1 起手式',
+        title: '动手前先想清「目标与边界」',
+        desc: '别急着写 Prompt，先把输入、输出格式、高危动作边界与验收题库定义清楚。',
+        points: ['明确目标与输入资料边界', '约定下游可消费的输出格式', '划定发布/改码等必须人工确认的高危动作', '提前准备正常/边界/缺资料三类验收题库']
+      },
+      {
+        num: '02', tone: '#34D399', tag: 'STAGE 02 · 重点掌握 MVP',
+        title: '跑通「最小任务链路」(MVP)',
+        desc: '先不依赖重型框架，用最简代码跑通一条完整的思考 → 调工具 → 观察循环。',
+        points: ['指令与模型调用（超时/流式/Token 控管）', 'JSON Schema 结构化输出与防崩校验', '工具池声明、RAG 检索与 MCP/Skill 扩展', '手写极简 ReAct 循环与最大步数终止']
+      },
+      {
+        num: '03', tone: '#63A4FF', tag: 'STAGE 03 · ★ 核心主战场',
+        title: '生产级应用工程（编排 × 测评 × 底座）',
+        desc: '任务变复杂后全面工程化：左半区编排控稳，右半区评测防退，下方通用底座托底。',
+        points: ['控制与编排：LangGraph 状态机、记忆裁剪、HITL 审批与断点续跑', '量化与测评：盲测集、LLM-as-a-Judge 与版本对照归因', '通用工程底座：安全护栏、全链路可观测回放、统一模型网关与限流']
+      },
+      {
+        num: '04', tone: '#94A3B8', tag: 'STAGE 04 · 能力树扩展',
+        title: '认知进阶：理解能力边界',
+        desc: '看清「模型的能力边界」与「Agent 的能力边界」，做出理性工程决策。',
+        points: ['模型边界：长上下文健忘与随机幻觉必须靠确定性校验兜底', 'Agent 边界：高确定性 CRUD 写代码，别硬套 Agent', '微调时机：90% 问题先靠 Prompt/RAG/编排，有明确归因再 SFT/LoRA']
+      }
+    ];
+
+    const stack = document.getElementById('stack3d');
+    const tabsWrap = document.getElementById('rTabs');
+    const plates = LAYERS.map((l, idx) => {
+      const el = document.createElement('div');
+      el.className = 'layer-plate';
+      el.style.setProperty('--plate-tone', l.tone);
+      el.innerHTML = `<span class="plate-tag">${l.tag}</span><div class="plate-title">${l.title}</div><div class="plate-sub">${l.points[0]}</div>`;
+      el.onclick = () => setActive(idx);
+      stack.appendChild(el);
+      return el;
+    });
+    const tabs = LAYERS.map((l, idx) => {
+      const b = document.createElement('button');
+      b.className = 'layer-tab';
+      b.textContent = `阶段 ${l.num}`;
+      b.onclick = () => setActive(idx);
+      tabsWrap.appendChild(b);
+      return b;
+    });
+
+    let activeIdx = 0;
+    function setActive(idx, spread = 1) {
+      activeIdx = idx;
+      const cur = LAYERS[idx];
+      document.getElementById('rNum').textContent = cur.num;
+      document.getElementById('rNum').style.color = cur.tone;
+      document.getElementById('rTitle').textContent = cur.title;
+      document.getElementById('rDesc').textContent = cur.desc;
+      document.getElementById('rList').innerHTML = cur.points.map((p) => `<li>${p}</li>`).join('');
+      tabs.forEach((b, i) => b.classList.toggle('active', i === idx));
+      plates.forEach((p, i) => {
+        const gap = 58 + spread * 46;
+        const z = (LAYERS.length - 1 - i) * gap - 90 + (i === idx ? 18 : 0);
+        const shiftX = i === idx ? 20 : 0;
+        p.style.transform = `translate3d(${shiftX}px, 0, ${z}px)`;
+        p.classList.toggle('active', i === idx);
+      });
+    }
+
+    const track = document.getElementById('expTrack');
+    let raf = false;
+    const onScroll = () => {
+      const r = track.getBoundingClientRect();
+      const total = track.offsetHeight - window.innerHeight;
+      const p = Math.min(Math.max(-r.top / Math.max(total, 1), 0), 1);
+      const idx = Math.min(LAYERS.length - 1, Math.floor(p * LAYERS.length));
+      setActive(idx, p);
+      raf = false;
+    };
+    window.addEventListener('scroll', () => { if (!raf) { raf = true; requestAnimationFrame(onScroll); } }, { passive: true });
+    setActive(0, 0.2);
+  </script>
+</body>
+</html>
