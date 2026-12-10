@@ -7,15 +7,10 @@ description: 高科技感 Web UI 交互、物理光学材质与高级动效工�
 
 本 Skill 将互联网顶级科技官网（Apple / Linear / Vercel / Stripe / One）的动效与光学质感拆解为**可命名、可预览、可组合、零布局抖动**的工程积木。
 
-## 一、 四条工程铁律（执行前必读）
+## 一、工程铁律（执行前必读）
 
-1. **先命名，再编码（对外隐形）**：在研发沟通与选型时永远使用标准中英文动效名（见 [references/taxonomy-dictionary.md](references/taxonomy-dictionary.md)）；但**面向最终用户的页面标题与正文禁止暴露动效术语**（例如不要写“3D 分层拆解”“S 型路径动画”“粒子聚合为球体”）。
-2. **单屏单主角铁律（Restraint Iron Rule）**：**每一屏（`min-height: calc(100vh - 顶栏)`）最多只有 1 个核心动效主角**，并锁定满屏高度防止下一屏标题提前探头。
-3. **苹果水玻璃「二八法则」+ 分层通透度 + 禁紫粉霓虹**：
-   - 工作台卡片玻璃：`rgba(13,21,40,0.72)` 保证长文可读；悬浮大菜单/折射面板必须降至 `0.56~0.68` 透明度 + `blur(30px) saturate(190%)` 才能透出真实折射毛玻璃质感；3D 堆叠层板采用四色半透明玻璃区分层级。
-   - 暗色长文阅读对比度基准：标题 `#F3F7FF`、正文 `#D3DEEF`、次级信息 `#9EB0CA`。
-   - **严禁**廉价大面积紫粉渐变、过曝霓虹外发光与深色模式下的浅色残留闪白。
-4. **0 CLS 与 60–120fps 零重渲染底线**（详见 [references/performance-guardrails.md](references/performance-guardrails.md)）：
+1. **单屏单主角铁律（Restraint Iron Rule）**：**每一屏（`min-height: calc(100vh - 顶栏)`）最多只有 1 个核心动效主角**，并锁定满屏高度防止下一屏标题提前探头。
+2. **0 CLS 与 60–120fps 零重渲染底线**（详见 [references/performance-guardrails.md](references/performance-guardrails.md)）：
    - 滚动连续动画必须用 `rAF` + 阻尼 lerp 直写 CSS 变量，禁止每帧 React `setState`；禁止对含 `backdrop-filter` 的移动元素叠加动态 `filter: blur()`；桌面端 `backdrop-filter` 避免劫持移动端 `position: fixed` 底栏。
 
 ## 二、 核心动效选型速查表
